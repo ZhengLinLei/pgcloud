@@ -30,6 +30,7 @@ Tags: `1.2.0`, `1.2`, `latest` (older: `1.1.0`, `1.1`, `1.0.1`, `1.0.0`, `1.0`).
 |---|---|---|
 | postgres | `<version>`, `<major.minor>`, `latest` | PostgreSQL 18 |
 | postgis | `<version>-postgis`, `<major.minor>-postgis`, `latest-postgis` | PostgreSQL 18 + PostGIS 3 (extension created in the cluster database and in `template1`) |
+| pgvector | `<version>-pgvector`, `<major.minor>-pgvector`, `latest-pgvector` | PostgreSQL 18 + pgvector (extension `vector` created in the cluster database and in `template1`) |
 
 All PostgreSQL nodes of a cluster must use the same variant. In the launcher: Settings → *PgCloud images* → *PostgreSQL variant*.
 

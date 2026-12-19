@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Export the PgCloud images.
-#   ./EXPORT.sh tar                 -> dist/pgcloud-nodes-<version>.tar.gz (db, db-postgis, pgpool, pgbouncer: upload it in
+#   ./EXPORT.sh tar                 -> dist/pgcloud-nodes-<version>.tar.gz (db and its variants, pgpool, pgbouncer: upload it in
 #                                      the launcher, Settings > Images > tar.gz) and dist/pgcloud-launcher-<version>.tar.gz
 #   ./EXPORT.sh tar db pgpool       -> only these images, in one archive
 #   ./EXPORT.sh hub                 -> build for linux/amd64 + linux/arm64 and push to Docker Hub with the tags
-#                                      <version>, <major.minor> and latest (run docker login first); the db-postgis
-#                                      variant goes to pgcloud-db with the same tags plus -postgis
+#                                      <version>, <major.minor> and latest (run docker login first); the db variants
+#                                      (db-postgis, db-pgvector) go to pgcloud-db with the same tags plus -postgis / -pgvector
 #   ./EXPORT.sh hub launcher        -> only some images
 #   ./EXPORT.sh hub --local         -> push the images built by ./BUILD.sh as they are (this machine's architecture)
 #   ./EXPORT.sh hub --no-latest     -> do not move the latest tag (pre-releases)
@@ -72,7 +72,7 @@ if [ "$MODE" = tar ]; then
   if [ -n "$nodes" ]; then
     info "In the launcher: Settings > Images > tar.gz, upload the nodes archive and set"
     info "   names $(for n in $nodes; do case "$n" in *-*) ;; *) printf '%s ' "$(image_repo "$n")" ;; esac; done)  tag ${PGCLOUD_VERSION}"
-    case " $nodes " in *" db-postgis "*) info "   (the postgis variant is chosen in Settings > PostgreSQL variant)" ;; esac
+    case " $nodes " in *" db-"*) info "   (the db variants are chosen in Settings > PostgreSQL variant)" ;; esac
   fi
   exit 0
 fi

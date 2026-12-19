@@ -10,6 +10,7 @@ name: Publish release images
 # Published images (<user> = DOCKERHUB_USERNAME):
 #   <user>/pgcloud-db         PostgreSQL 18 node        (docker/db/Dockerfile)
 #                             tags with -postgis: PostGIS variant (docker/db/Dockerfile.postgis)
+#                             tags with -pgvector: pgvector variant (docker/db/Dockerfile.pgvector)
 #   <user>/pgcloud-pgpool     Pgpool-II node            (docker/pgpool/Dockerfile)
 #   <user>/pgcloud-pgbouncer  PgBouncer node            (docker/pgbouncer/Dockerfile)
 #   <user>/pgcloud-launcher   PgCloud Launcher web app  (tools/pgcloud-launcher/Dockerfile)
@@ -43,6 +44,9 @@ jobs:
           - image: pgcloud-db
             file: docker/db/Dockerfile.postgis
             suffix: -postgis
+          - image: pgcloud-db
+            file: docker/db/Dockerfile.pgvector
+            suffix: -pgvector
           - image: pgcloud-pgpool
             file: docker/pgpool/Dockerfile
           - image: pgcloud-pgbouncer
@@ -79,7 +83,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},value=${{ env.REF }}
             type=raw,value=${{ env.REF }},enable=${{ !startsWith(env.REF, 'v') }}
             type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
-          # Variants (postgis) get the same tags with a suffix: 1.2.3-postgis, 1.2-postgis, latest-postgis
+          # Variants (postgis, pgvector) get the same tags with a suffix: 1.2.3-postgis, 1.2-postgis, latest-postgis
           flavor: |
             latest=false
             suffix=${{ matrix.suffix }},onlatest=true

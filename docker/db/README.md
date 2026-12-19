@@ -7,11 +7,12 @@ Image based on `postgres:18` (PostgreSQL 18, supported until November 2030) with
 | Variant | Dockerfile | Tags | Adds |
 |---|---|---|---|
 | postgres | [`Dockerfile`](Dockerfile) | `1.3.0`, `1.3`, `latest` | — |
-| postgis | [`Dockerfile.postgis`](Dockerfile.postgis) | `1.3.0-postgis`, `1.3-postgis`, `latest-postgis` | PostGIS 3 (`postgresql-18-postgis-3`) |
+| postgis | [`Dockerfile.postgis`](Dockerfile.postgis) | `1.3.0-postgis`, `1.3-postgis`, `latest-postgis` | PostGIS 3 (`postgresql-18-postgis-3`), extension `postgis` |
+| pgvector | [`Dockerfile.pgvector`](Dockerfile.pgvector) | `1.3.0-pgvector`, `1.3-pgvector`, `latest-pgvector` | pgvector (`postgresql-18-pgvector`), extension `vector` |
 
-Both start from `postgres:18`; the postgis variant installs PostGIS from the PGDG apt repository that the official image already configures, so it builds for `linux/amd64` and `linux/arm64`. On the first start of a primary, [`postgis/10_postgis.sh`](postgis/10_postgis.sh) (copied to `/docker-entrypoint-initdb.d/`) creates the extension in `template1` and `POSTGRES_DB`; replicas receive it with `pg_basebackup`. Every PostgreSQL node of a cluster must run the same variant. Keep the PgCloud part of both Dockerfiles in step.
+All start from `postgres:18`; the variants install their extension from the PGDG apt repository that the official image already configures, so they build for `linux/amd64` and `linux/arm64`. Each variant lists its extensions in `PGCLOUD_EXTENSIONS`; on the first start of a primary, [`extensions/10_extensions.sh`](extensions/10_extensions.sh) (copied to `/docker-entrypoint-initdb.d/`) creates them in `template1` and `POSTGRES_DB`, and replicas receive them with `pg_basebackup`. Every PostgreSQL node of a cluster must run the same variant. Keep the PgCloud part of the Dockerfiles in step.
 
-From the repository root: `./BUILD.sh db-postgis` builds `zhenglinlei/pgcloud-db:<version>-postgis`. In the launcher: Settings → *PgCloud images* → *PostgreSQL variant*.
+From the repository root: `./BUILD.sh db-postgis` builds `zhenglinlei/pgcloud-db:<version>-postgis` (`db-pgvector` likewise). In the launcher: Settings → *PgCloud images* → *PostgreSQL variant*.
 
 ## Usage
 

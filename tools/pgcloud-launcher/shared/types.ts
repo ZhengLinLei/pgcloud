@@ -109,11 +109,11 @@ export type ImageSource = 'build' | 'hub' | 'local' | 'tarball';
 export type RuntimeChoice = 'auto' | 'docker' | 'podman';
 
 /** Variants of the PgCloud PostgreSQL image (pgcloud-db). The same for every PostgreSQL node of the cluster. */
-export type PostgresVariant = 'postgres' | 'postgis';
+export type PostgresVariant = 'postgres' | 'postgis' | 'pgvector';
 
 export const POSTGRES_VARIANTS: Record<
   PostgresVariant,
-  { label: string; tagSuffix: string; dockerfile: string; description: string }
+  { label: string; tagSuffix: string; dockerfile: string; description: string; extension?: string }
 > = {
   postgres: {
     label: 'PostgreSQL',
@@ -126,6 +126,14 @@ export const POSTGRES_VARIANTS: Record<
     tagSuffix: '-postgis',
     dockerfile: 'docker/db/Dockerfile.postgis',
     description: 'PostgreSQL 18 + PostGIS 3. The extension is created in the cluster database and in template1.',
+    extension: 'postgis',
+  },
+  pgvector: {
+    label: 'pgvector',
+    tagSuffix: '-pgvector',
+    dockerfile: 'docker/db/Dockerfile.pgvector',
+    description: 'PostgreSQL 18 + pgvector (vector type, similarity search). The extension "vector" is created in the cluster database and in template1.',
+    extension: 'vector',
   },
 };
 

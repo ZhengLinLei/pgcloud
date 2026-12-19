@@ -20,7 +20,7 @@
 x-db-common: &db-common
   build:
     context: .
-    # PostGIS variant: DB_DOCKERFILE=docker/db/Dockerfile.postgis in .env
+    # Variants: DB_DOCKERFILE=docker/db/Dockerfile.postgis (or .pgvector) in .env
     dockerfile: ${DB_DOCKERFILE:-docker/db/Dockerfile}
   image: pgcloud/db:dev
   env_file: docker/db/.env.example          # defaults, overridden below

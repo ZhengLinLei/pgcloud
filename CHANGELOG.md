@@ -5,8 +5,9 @@
 ### Added
 
 - **PostGIS variant of the PostgreSQL image**: `pgcloud-db` now comes in two variants, *postgres* (as before) and *postgis* (PostgreSQL 18 + PostGIS 3, tags with the suffix `-postgis`: `1.3.0-postgis`, `1.3-postgis`, `latest-postgis`). Built from `postgres:18` with the PGDG packages ([`docker/db/Dockerfile.postgis`](docker/db/Dockerfile.postgis)), for `linux/amd64` and `linux/arm64`. On the first start of a primary the extension is created in the cluster database and in `template1`; replicas get it by streaming replication.
-- Launcher: Settings → *PgCloud images* → **PostgreSQL variant**, for every PostgreSQL node of the cluster and every image source (build, registry, tar.gz, on hosts). Validation warns when the selected variant differs from the one the nodes run (switching from PostGIS back to PostgreSQL breaks the data that uses PostGIS).
-- Root scripts: new image name `db-postgis` (`./BUILD.sh db-postgis`, `./EXPORT.sh tar|hub db-postgis`); the release workflow publishes it.
+- Launcher: Settings → *PgCloud images* → **PostgreSQL variant**, for every PostgreSQL node of the cluster and every image source (build, registry, tar.gz, on hosts). Validation warns when the selected variant differs from the one the nodes run (leaving PostGIS or pgvector breaks the data that uses the extension).
+- **pgvector variant**: `pgcloud-db` tags with the suffix `-pgvector` (PostgreSQL 18 + pgvector, [`docker/db/Dockerfile.pgvector`](docker/db/Dockerfile.pgvector)); the extension `vector` is created in the cluster database and in `template1`. Variants list their extensions in `PGCLOUD_EXTENSIONS`, created by [`docker/db/extensions/10_extensions.sh`](docker/db/extensions/10_extensions.sh).
+- Root scripts: new image names `db-postgis` and `db-pgvector` (`./BUILD.sh db-postgis`, `./EXPORT.sh tar|hub db-pgvector`); the release workflow publishes them.
 
 
 ## 1.2.0 - 2026-11-09

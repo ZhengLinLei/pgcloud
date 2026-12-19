@@ -122,18 +122,18 @@ export function validate(
   if (settings.images.source === 'tarball' && !settings.images.tarballs.length)
     err('Image source is "tar.gz" but no image archive has been uploaded (Settings).');
   if (!settings.cluster.allowedCidrs.trim()) err('Allowed networks (CIDR) cannot be empty (Settings).');
-  // Going back from PostGIS to plain PostgreSQL leaves data that needs the PostGIS libraries
+  // Leaving a variant removes its extension's libraries: the data that uses it stops working
   const variant = settings.images.postgresVariant ?? 'postgres';
   const deployedVariant = deployedPostgresVariant();
   if (deployedVariant && deployedVariant !== variant && byType('postgres').some((n) => n.deployedAt)) {
-    const from = POSTGRES_VARIANTS[deployedVariant]?.label ?? deployedVariant;
+    const from = POSTGRES_VARIANTS[deployedVariant];
     const to = POSTGRES_VARIANTS[variant].label;
-    if (deployedVariant === 'postgis')
+    if (from?.extension)
       warn(
-        `The PostgreSQL nodes run the ${from} image and Settings selects ${to}: redeploying removes the PostGIS libraries, ` +
-          'so tables, columns or functions that use PostGIS stop working. Drop the extension first, or keep PostGIS.',
+        `The PostgreSQL nodes run the ${from.label} image and Settings selects ${to}: redeploying removes the ${from.label} libraries, ` +
+          `so tables, columns or functions that use the extension "${from.extension}" stop working. Drop the extension first, or keep ${from.label}.`,
       );
-    else warn(`The PostgreSQL nodes run the ${from} image: redeploy all of them so the whole cluster uses ${to}.`);
+    else warn(`The PostgreSQL nodes run the ${from?.label ?? deployedVariant} image: redeploy all of them so the whole cluster uses ${to}.`);
   }
 
   // Names, SSH

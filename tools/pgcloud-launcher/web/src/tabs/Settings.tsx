@@ -276,7 +276,7 @@ export function SettingsTab() {
                   <span className="l-out"># build once, then upload the archive</span>
                   {'\n'}docker compose build{'\n'}docker save pgcloud/db:dev pgcloud/pgpool:dev pgcloud/pgbouncer:dev | gzip &gt; pgcloud-images.tar.gz
                   {'\n'}
-                  <span className="l-out"># or from the repository: ./BUILD.sh db db-postgis pgpool pgbouncer &amp;&amp; ./EXPORT.sh tar</span>
+                  <span className="l-out"># or from the repository: ./BUILD.sh db db-postgis db-pgvector pgpool pgbouncer &amp;&amp; ./EXPORT.sh tar</span>
                 </div>
                 <label className="btn" style={{ cursor: upload ? 'wait' : 'pointer' }}>
                   <UploadIcon /> {upload ? `Uploading ${upload.name} ${upload.pct}%` : 'Upload .tar / .tar.gz'}

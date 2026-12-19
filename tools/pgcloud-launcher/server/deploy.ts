@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs';
-import { CONTAINER_NAME, type AccessReport, type AccessSolution, type ClusterNode, type Deployment } from '../shared/types.js';
+import { CONTAINER_NAME, POSTGRES_VARIANTS, type AccessReport, type AccessSolution, type ClusterNode, type Deployment } from '../shared/types.js';
 import {
   appendDeploymentLog,
   createDeployment,
@@ -206,7 +206,7 @@ async function ensureImage(s: SshSession, rt: string, node: ClusterNode, log: Lo
   }
   if (settings.images.source === 'local') {
     throw new Error(
-      `Image ${ref} not found on the host. Build or load it there (./BUILD.sh ${node.type === 'postgres' ? (settings.images.postgresVariant === 'postgis' ? 'db-postgis' : 'db') : node.type} in the PgCloud repository), or choose "Docker Hub" or "tar.gz" as image source.`,
+      `Image ${ref} not found on the host. Build or load it there (./BUILD.sh ${node.type === 'postgres' ? `db${POSTGRES_VARIANTS[settings.images.postgresVariant ?? 'postgres'].tagSuffix}` : node.type} in the PgCloud repository), or choose "Docker Hub" or "tar.gz" as image source.`,
     );
   }
   // tarball: upload the archives once (skipped when the same size is already there) and load them

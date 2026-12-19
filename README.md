@@ -61,7 +61,7 @@ cd pgcloud
 
 | Script | What it does |
 |---|---|
-| `./BUILD.sh [launcher db db-postgis pgpool pgbouncer]` | Builds the images on this machine (all by default), tagged `zhenglinlei/pgcloud-<name>:<version>` and `:latest`. `db-postgis` is the PostGIS variant of `pgcloud-db` (tags `<version>-postgis`, `latest-postgis`). |
+| `./BUILD.sh [launcher db db-postgis db-pgvector pgpool pgbouncer]` | Builds the images on this machine (all by default), tagged `zhenglinlei/pgcloud-<name>:<version>` and `:latest`. `db-postgis` and `db-pgvector` are variants of `pgcloud-db` (tags `<version>-postgis`, `<version>-pgvector`, …). |
 | `./RUN.sh` | Starts the launcher: from Docker Hub, or `--local` for the image from `./BUILD.sh`. `--logs`, `--stop`, `-p <port>`, `--password <pw>`. |
 | `./RUN.dev.sh` | Playground: 3 simulated servers (`172.30.0.11-13`, SSH `root` / `pgcloud-test`) and the launcher built from this checkout. `--servers`, `--stop`, `--reset`. |
 | `./EXPORT.sh tar` | Saves the images to `dist/*.tar.gz` (the nodes archive can be uploaded in the launcher for air-gapped servers). |

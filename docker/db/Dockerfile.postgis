@@ -30,10 +30,11 @@ RUN apt install -y --no-install-recommends \
         "postgresql-${PG_MAJOR}-postgis-3-scripts" \
     && rm -rf /var/lib/apt/lists/*
 
-# Creates the postgis extension in template1 and POSTGRES_DB when the primary is initialised
-# (the entrypoint runs /docker-entrypoint-initdb.d/; replicas get it with pg_basebackup)
-COPY ./docker/db/postgis/10_postgis.sh /docker-entrypoint-initdb.d/10_postgis.sh
-RUN chmod 755 /docker-entrypoint-initdb.d/10_postgis.sh
+# Creates the extensions in template1 and POSTGRES_DB when the primary is initialised
+# (the entrypoint runs /docker-entrypoint-initdb.d/; replicas get them with pg_basebackup)
+ENV PGCLOUD_EXTENSIONS="postgis"
+COPY ./docker/db/extensions/10_extensions.sh /docker-entrypoint-initdb.d/10_extensions.sh
+RUN chmod 755 /docker-entrypoint-initdb.d/10_extensions.sh
 
 # Set the default shell
 RUN echo "alias grep='grep --color=auto'" >> /root/.bashrc

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the PgCloud images on this machine (for its own CPU architecture).
-#   ./BUILD.sh                      -> every image: launcher, db, db-postgis, pgpool, pgbouncer
+#   ./BUILD.sh                      -> every image: launcher, db, db-postgis, db-pgvector, pgpool, pgbouncer
 #   ./BUILD.sh launcher db          -> only some of them
 #   ./BUILD.sh --platform linux/amd64   -> another architecture (docker buildx, loaded locally)
 #   ./BUILD.sh --no-cache           -> rebuild everything

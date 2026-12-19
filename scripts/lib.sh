@@ -46,9 +46,9 @@ need_docker() {
 }
 
 # ------------------------------------------------------------------ PgCloud images
-# db-postgis is the postgis variant of db: same repository (pgcloud-db), tags with the suffix -postgis
-ALL_IMAGES="launcher db db-postgis pgpool pgbouncer"
-NODE_IMAGES="db db-postgis pgpool pgbouncer"
+# db-postgis / db-pgvector are variants of db: same repository (pgcloud-db), tags with the suffix -postgis / -pgvector
+ALL_IMAGES="launcher db db-postgis db-pgvector pgpool pgbouncer"
+NODE_IMAGES="db db-postgis db-pgvector pgpool pgbouncer"
 
 # pgcloud_defaults: PGCLOUD_VERSION (from the launcher's package.json), PGCLOUD_HUB (Docker Hub namespace).
 pgcloud_defaults() {
@@ -65,6 +65,7 @@ image_dockerfile() {
     launcher) echo tools/pgcloud-launcher/Dockerfile ;;
     db) echo docker/db/Dockerfile ;;
     db-postgis) echo docker/db/Dockerfile.postgis ;;
+    db-pgvector) echo docker/db/Dockerfile.pgvector ;;
     pgpool) echo docker/pgpool/Dockerfile ;;
     pgbouncer) echo docker/pgbouncer/Dockerfile ;;
     *) return 1 ;;
