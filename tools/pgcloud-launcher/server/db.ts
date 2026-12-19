@@ -6,11 +6,13 @@ import {
   DEFAULT_CONFIG,
   HUB_IMAGES,
   LOCAL_IMAGES,
+  POSTGRES_VARIANTS,
   type ClusterEdge,
   type ClusterEvent,
   type ClusterNode,
   type Deployment,
   type NodeType,
+  type PostgresVariant,
   type SettingsInput,
   type SettingsView,
   type SshInput,
@@ -75,6 +77,14 @@ function kvSet(key: string, value: unknown): void {
 
 export const kv = { get: kvGet, set: kvSet };
 
+/** PostgreSQL image variant of the last PostgreSQL node deployed (to warn when Settings changes it). */
+export function deployedPostgresVariant(): PostgresVariant | undefined {
+  return kvGet<PostgresVariant>('postgresVariant:deployed');
+}
+export function setDeployedPostgresVariant(variant: PostgresVariant): void {
+  kvSet('postgresVariant:deployed', variant);
+}
+
 // ---------------------------------------------------------------- settings
 
 interface SettingsStored {
@@ -115,6 +125,7 @@ function defaultSettings(): SettingsStored {
       tag: LOCAL_IMAGES.tag,
       names: { ...LOCAL_IMAGES.names },
       tarballs: [],
+      postgresVariant: 'postgres',
     },
     runtime: 'auto',
     remoteDir: '~/pgcloud',
@@ -182,7 +193,9 @@ export function updateSettings(input: SettingsInput): SettingsView {
     if (typeof pcpPassword === 'string' && pcpPassword) s.cluster.pcpPassword = encrypt(pcpPassword);
   }
   if (input.images) {
-    s.images = { ...s.images, ...input.images, names: { ...s.images.names, ...input.images.names } };
+    const { postgresVariant, ...images } = input.images;
+    s.images = { ...s.images, ...images, names: { ...s.images.names, ...images.names } };
+    if (postgresVariant && postgresVariant in POSTGRES_VARIANTS) s.images.postgresVariant = postgresVariant;
   }
   if (input.runtime) s.runtime = input.runtime;
   if (typeof input.remoteDir === 'string' && input.remoteDir.trim()) s.remoteDir = input.remoteDir.trim();

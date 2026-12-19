@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { HUB_IMAGES, LOCAL_IMAGES } from '../../../shared/types';
-import type { ImageSource, NodeType, OldPrimaryPolicy, RuntimeChoice, SettingsView } from '../../../shared/types';
+import { HUB_IMAGES, LOCAL_IMAGES, POSTGRES_VARIANTS } from '../../../shared/types';
+import type { ImageSource, NodeType, OldPrimaryPolicy, PostgresVariant, RuntimeChoice, SettingsView } from '../../../shared/types';
 import { api, del, formatBytes, post, put } from '../api';
 import { useStore } from '../store';
 import { EyeIcon, TrashIcon, TYPE_LABEL, UploadIcon } from '../components/icons';
@@ -78,7 +78,13 @@ export function SettingsTab() {
     try {
       await put('/api/settings', {
         cluster: { ...s.cluster, ...secrets },
-        images: { source: s.images.source, registry: s.images.registry, tag: s.images.tag, names: s.images.names },
+        images: {
+          source: s.images.source,
+          registry: s.images.registry,
+          tag: s.images.tag,
+          names: s.images.names,
+          postgresVariant: s.images.postgresVariant ?? 'postgres',
+        },
         runtime: s.runtime,
         remoteDir: s.remoteDir,
         monitorIntervalSec: s.monitorIntervalSec,
@@ -135,6 +141,13 @@ export function SettingsTab() {
     }
     setImages_(patch);
   };
+  // Same rule as imageRef() in server/topology.ts, to show the PostgreSQL image that will be used
+  const postgresRef = (() => {
+    const name = s.images.names.postgres;
+    const registry = s.images.source === 'hub' ? s.images.registry.replace(/\/+$/, '') : '';
+    const withTag = (name.includes(':') ? name : `${name}:${s.images.tag || 'latest'}`) + POSTGRES_VARIANTS[s.images.postgresVariant ?? 'postgres'].tagSuffix;
+    return registry ? `${registry}/${withTag}` : withTag;
+  })();
   const entry = nodes.find((n) => n.type === 'pgbouncer') ?? nodes.find((n) => n.type === 'pgpool') ?? nodes.find((n) => n.type === 'postgres');
 
   return (
@@ -213,6 +226,26 @@ export function SettingsTab() {
                 </small>
               </label>
             )}
+            <div className="field">
+              <span>PostgreSQL variant</span>
+              <div className="segmented">
+                {(Object.keys(POSTGRES_VARIANTS) as PostgresVariant[]).map((v) => (
+                  <button key={v} className={(s.images.postgresVariant ?? 'postgres') === v ? 'on' : ''} onClick={() => setImages_({ postgresVariant: v })}>
+                    {POSTGRES_VARIANTS[v].label}
+                  </button>
+                ))}
+              </div>
+              <small>
+                {POSTGRES_VARIANTS[s.images.postgresVariant ?? 'postgres'].description} Same image for every PostgreSQL node.
+                {POSTGRES_VARIANTS[s.images.postgresVariant ?? 'postgres'].tagSuffix && (
+                  <>
+                    {' '}
+                    The tag gets the suffix <code>{POSTGRES_VARIANTS[s.images.postgresVariant ?? 'postgres'].tagSuffix}</code>:{' '}
+                    <code>{postgresRef}</code>.
+                  </>
+                )}
+              </small>
+            </div>
             <div className="row">
               {(['postgres', 'pgpool', 'pgbouncer'] as NodeType[]).map((t) => (
                 <label className="field" key={t}>
@@ -242,6 +275,8 @@ export function SettingsTab() {
                 <div className="terminal" style={{ fontSize: 11, marginBottom: 10 }}>
                   <span className="l-out"># build once, then upload the archive</span>
                   {'\n'}docker compose build{'\n'}docker save pgcloud/db:dev pgcloud/pgpool:dev pgcloud/pgbouncer:dev | gzip &gt; pgcloud-images.tar.gz
+                  {'\n'}
+                  <span className="l-out"># or from the repository: ./BUILD.sh db db-postgis pgpool pgbouncer &amp;&amp; ./EXPORT.sh tar</span>
                 </div>
                 <label className="btn" style={{ cursor: upload ? 'wait' : 'pointer' }}>
                   <UploadIcon /> {upload ? `Uploading ${upload.name} ${upload.pct}%` : 'Upload .tar / .tar.gz'}

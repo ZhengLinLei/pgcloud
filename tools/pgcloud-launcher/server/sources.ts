@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { NodeType } from '../shared/types.js';
+import { POSTGRES_VARIANTS, type NodeType, type PostgresVariant } from '../shared/types.js';
 
 // PgCloud build contexts (docker/<service>/ + static/<service>/) used by the "build on hosts"
 // image source. They are bundled in the launcher image at /app/pgcloud-src; when running from
@@ -44,7 +44,7 @@ export interface BuildContext {
   hash: string;
 }
 
-export function buildContext(type: NodeType): BuildContext {
+export function buildContext(type: NodeType, variant: PostgresVariant = 'postgres'): BuildContext {
   const root = sourcesRoot();
   if (!root) throw new Error('PgCloud sources not found in the launcher (expected /app/pgcloud-src or the repository)');
   const svc = SERVICE_DIR[type];
@@ -52,10 +52,13 @@ export function buildContext(type: NodeType): BuildContext {
   walk(root, `docker/${svc}`, files);
   walk(root, `static/${svc}`, files);
   files.sort();
+  // PostgreSQL nodes are built from the Dockerfile of the selected variant (docker/db/Dockerfile[.postgis])
+  const dockerfile = type === 'postgres' ? POSTGRES_VARIANTS[variant]?.dockerfile ?? POSTGRES_VARIANTS.postgres.dockerfile : `docker/${svc}/Dockerfile`;
   const h = crypto.createHash('sha256');
+  h.update(dockerfile + '\0');
   for (const f of files) {
     h.update(f + '\0');
     h.update(fs.readFileSync(path.join(root, f)));
   }
-  return { root, files, dockerfile: `docker/${svc}/Dockerfile`, hash: h.digest('hex').slice(0, 16) };
+  return { root, files, dockerfile, hash: h.digest('hex').slice(0, 16) };
 }

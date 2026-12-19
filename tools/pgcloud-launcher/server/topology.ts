@@ -10,8 +10,8 @@ import type {
   Validation,
   ValidationIssue,
 } from '../shared/types.js';
-import { CONTAINER_NAME } from '../shared/types.js';
-import type { ClusterSecrets, SshSecretConfig } from './db.js';
+import { CONTAINER_NAME, POSTGRES_VARIANTS } from '../shared/types.js';
+import { deployedPostgresVariant, type ClusterSecrets, type SshSecretConfig } from './db.js';
 import { sourcesRoot } from './sources.js';
 
 // Topology rules (edge = source connects to / depends on target):
@@ -122,6 +122,19 @@ export function validate(
   if (settings.images.source === 'tarball' && !settings.images.tarballs.length)
     err('Image source is "tar.gz" but no image archive has been uploaded (Settings).');
   if (!settings.cluster.allowedCidrs.trim()) err('Allowed networks (CIDR) cannot be empty (Settings).');
+  // Going back from PostGIS to plain PostgreSQL leaves data that needs the PostGIS libraries
+  const variant = settings.images.postgresVariant ?? 'postgres';
+  const deployedVariant = deployedPostgresVariant();
+  if (deployedVariant && deployedVariant !== variant && byType('postgres').some((n) => n.deployedAt)) {
+    const from = POSTGRES_VARIANTS[deployedVariant]?.label ?? deployedVariant;
+    const to = POSTGRES_VARIANTS[variant].label;
+    if (deployedVariant === 'postgis')
+      warn(
+        `The PostgreSQL nodes run the ${from} image and Settings selects ${to}: redeploying removes the PostGIS libraries, ` +
+          'so tables, columns or functions that use PostGIS stop working. Drop the extension first, or keep PostGIS.',
+      );
+    else warn(`The PostgreSQL nodes run the ${from} image: redeploy all of them so the whole cluster uses ${to}.`);
+  }
 
   // Names, SSH
   const names = new Set<string>();
@@ -464,6 +477,8 @@ export function generateFiles(node: ClusterNode, ctx: GenContext): GeneratedFile
 export function imageRef(settings: SettingsView, type: NodeType): string {
   const name = settings.images.names[type];
   const registry = settings.images.source === 'hub' ? settings.images.registry.replace(/\/+$/, '') : '';
-  const withTag = name.includes(':') ? name : `${name}:${settings.images.tag || 'latest'}`;
+  // The PostgreSQL variant is a tag suffix: pgcloud-db:1.3.0-postgis (also with an explicit tag in the name)
+  const suffix = type === 'postgres' ? POSTGRES_VARIANTS[settings.images.postgresVariant ?? 'postgres'].tagSuffix : '';
+  const withTag = (name.includes(':') ? name : `${name}:${settings.images.tag || 'latest'}`) + suffix;
   return registry ? `${registry}/${withTag}` : withTag;
 }

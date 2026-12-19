@@ -9,6 +9,7 @@ name: Publish release images
 #
 # Published images (<user> = DOCKERHUB_USERNAME):
 #   <user>/pgcloud-db         PostgreSQL 18 node        (docker/db/Dockerfile)
+#                             tags with -postgis: PostGIS variant (docker/db/Dockerfile.postgis)
 #   <user>/pgcloud-pgpool     Pgpool-II node            (docker/pgpool/Dockerfile)
 #   <user>/pgcloud-pgbouncer  PgBouncer node            (docker/pgbouncer/Dockerfile)
 #   <user>/pgcloud-launcher   PgCloud Launcher web app  (tools/pgcloud-launcher/Dockerfile)
@@ -30,7 +31,7 @@ env:
 
 jobs:
   publish:
-    name: ${{ matrix.image }}
+    name: ${{ matrix.image }}${{ matrix.suffix }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -38,6 +39,10 @@ jobs:
         include:
           - image: pgcloud-db
             file: docker/db/Dockerfile
+            suffix: ''
+          - image: pgcloud-db
+            file: docker/db/Dockerfile.postgis
+            suffix: -postgis
           - image: pgcloud-pgpool
             file: docker/pgpool/Dockerfile
           - image: pgcloud-pgbouncer
@@ -74,7 +79,10 @@ jobs:
             type=semver,pattern={{major}}.{{minor}},value=${{ env.REF }}
             type=raw,value=${{ env.REF }},enable=${{ !startsWith(env.REF, 'v') }}
             type=raw,value=latest,enable=${{ !github.event.release.prerelease }}
-          flavor: latest=false
+          # Variants (postgis) get the same tags with a suffix: 1.2.3-postgis, 1.2-postgis, latest-postgis
+          flavor: |
+            latest=false
+            suffix=${{ matrix.suffix }},onlatest=true
           labels: |
             org.opencontainers.image.title=${{ matrix.image }}
             org.opencontainers.image.version=${{ env.REF }}
@@ -88,5 +96,5 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha,scope=${{ matrix.image }}
-          cache-to: type=gha,scope=${{ matrix.image }},mode=max
+          cache-from: type=gha,scope=${{ matrix.image }}${{ matrix.suffix }}
+          cache-to: type=gha,scope=${{ matrix.image }}${{ matrix.suffix }},mode=max

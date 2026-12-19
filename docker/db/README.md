@@ -2,6 +2,17 @@
 
 Image based on `postgres:18` (PostgreSQL 18, supported until November 2030) with PgCloud's own entrypoint ([`static/db/sbin/entrypoint.sh`](../../static/db/sbin/entrypoint.sh)). The same image runs as **primary** or as **streaming replica**, depending on `NODE_ROLE`.
 
+## Variants
+
+| Variant | Dockerfile | Tags | Adds |
+|---|---|---|---|
+| postgres | [`Dockerfile`](Dockerfile) | `1.3.0`, `1.3`, `latest` | — |
+| postgis | [`Dockerfile.postgis`](Dockerfile.postgis) | `1.3.0-postgis`, `1.3-postgis`, `latest-postgis` | PostGIS 3 (`postgresql-18-postgis-3`) |
+
+Both start from `postgres:18`; the postgis variant installs PostGIS from the PGDG apt repository that the official image already configures, so it builds for `linux/amd64` and `linux/arm64`. On the first start of a primary, [`postgis/10_postgis.sh`](postgis/10_postgis.sh) (copied to `/docker-entrypoint-initdb.d/`) creates the extension in `template1` and `POSTGRES_DB`; replicas receive it with `pg_basebackup`. Every PostgreSQL node of a cluster must run the same variant. Keep the PgCloud part of both Dockerfiles in step.
+
+From the repository root: `./BUILD.sh db-postgis` builds `zhenglinlei/pgcloud-db:<version>-postgis`. In the launcher: Settings → *PgCloud images* → *PostgreSQL variant*.
+
 ## Usage
 
 ```bash

@@ -108,6 +108,27 @@ export interface ClusterEdge {
 export type ImageSource = 'build' | 'hub' | 'local' | 'tarball';
 export type RuntimeChoice = 'auto' | 'docker' | 'podman';
 
+/** Variants of the PgCloud PostgreSQL image (pgcloud-db). The same for every PostgreSQL node of the cluster. */
+export type PostgresVariant = 'postgres' | 'postgis';
+
+export const POSTGRES_VARIANTS: Record<
+  PostgresVariant,
+  { label: string; tagSuffix: string; dockerfile: string; description: string }
+> = {
+  postgres: {
+    label: 'PostgreSQL',
+    tagSuffix: '',
+    dockerfile: 'docker/db/Dockerfile',
+    description: 'PostgreSQL 18 with its standard extensions.',
+  },
+  postgis: {
+    label: 'PostGIS',
+    tagSuffix: '-postgis',
+    dockerfile: 'docker/db/Dockerfile.postgis',
+    description: 'PostgreSQL 18 + PostGIS 3. The extension is created in the cluster database and in template1.',
+  },
+};
+
 export interface SettingsView {
   cluster: {
     database: string;
@@ -125,6 +146,8 @@ export interface SettingsView {
     tag: string;
     names: Record<NodeType, string>;
     tarballs: string[];
+    /** Variant of the PostgreSQL image: adds its suffix to the tag (pgcloud-db:1.3.0-postgis). */
+    postgresVariant: PostgresVariant;
   };
   runtime: RuntimeChoice;
   remoteDir: string;

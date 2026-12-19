@@ -17,6 +17,7 @@ import {
   kv,
   listEdges,
   listNodes,
+  setDeployedPostgresVariant,
   setNodeDeployed,
 } from './db.js';
 import { broadcast, emitEvent } from './hub.js';
@@ -205,7 +206,7 @@ async function ensureImage(s: SshSession, rt: string, node: ClusterNode, log: Lo
   }
   if (settings.images.source === 'local') {
     throw new Error(
-      `Image ${ref} not found on the host. Build or load it there (docker/${node.type === 'postgres' ? 'db' : node.type}/BUILD.sh), or choose "Docker Hub" or "tar.gz" as image source.`,
+      `Image ${ref} not found on the host. Build or load it there (./BUILD.sh ${node.type === 'postgres' ? (settings.images.postgresVariant === 'postgis' ? 'db-postgis' : 'db') : node.type} in the PgCloud repository), or choose "Docker Hub" or "tar.gz" as image source.`,
     );
   }
   // tarball: upload the archives once (skipped when the same size is already there) and load them
@@ -236,7 +237,7 @@ async function ensureImage(s: SshSession, rt: string, node: ClusterNode, log: Lo
  * so they are rebuilt only when the sources change.
  */
 async function buildImage(s: SshSession, rt: string, node: ClusterNode, ref: string, log: Logger): Promise<string> {
-  const ctx = buildContext(node.type);
+  const ctx = buildContext(node.type, getSettings().images.postgresVariant);
   const current = (
     await s.exec(`${rt} image inspect -f '{{ index .Config.Labels "pgcloud.src" }}' ${q(ref)} 2>/dev/null`, { sudo: true })
   ).stdout.trim();
@@ -346,6 +347,7 @@ async function deployNode(node: ClusterNode, log: Logger): Promise<void> {
     await waitHealthy(s, rt, node, log);
   });
   setNodeDeployed(node.id, true);
+  if (node.type === 'postgres') setDeployedPostgresVariant(settings.images.postgresVariant ?? 'postgres');
   emitEvent('success', `${node.name} deployed`, node.id);
 }
 

@@ -20,7 +20,8 @@
 x-db-common: &db-common
   build:
     context: .
-    dockerfile: docker/db/Dockerfile
+    # PostGIS variant: DB_DOCKERFILE=docker/db/Dockerfile.postgis in .env
+    dockerfile: ${DB_DOCKERFILE:-docker/db/Dockerfile}
   image: pgcloud/db:dev
   env_file: docker/db/.env.example          # defaults, overridden below
   stop_grace_period: 60s

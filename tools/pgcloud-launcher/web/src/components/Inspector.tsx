@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { POSTGRES_VARIANTS } from '../../../shared/types';
 import type { ClusterNode, NodeType, ValidationIssue } from '../../../shared/types';
 import { api, del, formatDuration, patch, post, timeAgo } from '../api';
 import { useStore } from '../store';
@@ -62,8 +63,9 @@ const FIELDS: Record<NodeType, FieldDef[]> = {
 type Tab = 'config' | 'ssh' | 'live' | 'files';
 
 export function Inspector({ node, issues, role, onClose }: { node: ClusterNode; issues: ValidationIssue[]; role?: string; onClose: () => void }) {
-  const { live, toast, current, nodes } = useStore();
+  const { live, toast, current, nodes, settings } = useStore();
   const [tab, setTab] = useState<Tab>('config');
+  const variant = settings?.images.postgresVariant ?? 'postgres';
   const nodeLive = live[node.id];
   const busy = !!current;
   const [confirm, setConfirm] = useState<null | 'destroy' | 'remove' | 'delete' | 'switchover' | 'leader' | 'rejoin' | 'rebuild'>(null);
@@ -124,7 +126,11 @@ export function Inspector({ node, issues, role, onClose }: { node: ClusterNode; 
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontWeight: 700, fontSize: 13 }}>
-            {node.name} <span className="muted" style={{ fontWeight: 400, fontSize: 10.5 }}>{TYPE_LABEL[node.type]}</span>
+            {node.name}{' '}
+            <span className="muted" style={{ fontWeight: 400, fontSize: 10.5 }}>
+              {TYPE_LABEL[node.type]}
+              {node.type === 'postgres' && variant !== 'postgres' && ` · ${POSTGRES_VARIANTS[variant].label}`}
+            </span>
           </div>
           <div style={{ display: 'flex', gap: 6, marginTop: 4, flexWrap: 'wrap' }}>
             <StatusBadge status={nodeLive?.status} />
