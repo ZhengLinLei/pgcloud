@@ -1,15 +1,33 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 - 2026-12-23
 
 ### Added
 
-- **PostGIS variant of the PostgreSQL image**: `pgcloud-db` now comes in two variants, *postgres* (as before) and *postgis* (PostgreSQL 18 + PostGIS 3, tags with the suffix `-postgis`: `1.3.0-postgis`, `1.3-postgis`, `latest-postgis`). Built from `postgres:18` with the PGDG packages ([`docker/db/Dockerfile.postgis`](docker/db/Dockerfile.postgis)), for `linux/amd64` and `linux/arm64`. On the first start of a primary the extension is created in the cluster database and in `template1`; replicas get it by streaming replication.
-- Launcher: Settings → *PgCloud images* → **PostgreSQL variant**, for every PostgreSQL node of the cluster and every image source (build, registry, tar.gz, on hosts). Validation warns when the selected variant differs from the one the nodes run (leaving PostGIS or pgvector breaks the data that uses the extension).
-- **pgvector variant**: `pgcloud-db` tags with the suffix `-pgvector` (PostgreSQL 18 + pgvector, [`docker/db/Dockerfile.pgvector`](docker/db/Dockerfile.pgvector)); the extension `vector` is created in the cluster database and in `template1`. Variants list their extensions in `PGCLOUD_EXTENSIONS`, created by [`docker/db/extensions/10_extensions.sh`](docker/db/extensions/10_extensions.sh).
-- **AI skill** ([`skills/SKILL.md`](skills/SKILL.md)): a skill file for AI assistants, written for the AI. Paste it into a chat or install it in Claude Code (`~/.claude/skills/pgcloud/`). Three modes: *tutorial* (step-by-step guide), *delegate* (the AI deploys and operates the cluster through the shell, SSH or the launcher API, asking for the data it lacks) and *safeguard* (it audits a command or plan and returns a verdict). Destructive actions need a typed confirmation in every mode. See the README section *Use it with an AI assistant*.
-- Root scripts: new image names `db-postgis` and `db-pgvector` (`./BUILD.sh db-postgis`, `./EXPORT.sh tar|hub db-pgvector`); the release workflow publishes them.
+- **Variants of the PostgreSQL image**: `pgcloud-db` is now published in three variants, all built from `postgres:18` for `linux/amd64` and `linux/arm64`, with the extensions installed from the PGDG packages:
 
+  | Variant | Tags | Adds |
+  |---|---|---|
+  | postgres | `1.3.0`, `1.3`, `latest` | nothing (as before) |
+  | **postgis** | `1.3.0-postgis`, `1.3-postgis`, `latest-postgis` | PostGIS 3, extension `postgis` ([`Dockerfile.postgis`](docker/db/Dockerfile.postgis)) |
+  | **pgvector** | `1.3.0-pgvector`, `1.3-pgvector`, `latest-pgvector` | pgvector, extension `vector` ([`Dockerfile.pgvector`](docker/db/Dockerfile.pgvector)) |
+
+  When a new primary is initialised, the extension is created in the cluster database and in `template1` (so later databases have it too); replicas receive it from the primary. Each variant lists its extensions in `PGCLOUD_EXTENSIONS`, read by [`10_extensions.sh`](docker/db/extensions/10_extensions.sh).
+- **PostgreSQL variant** in the launcher (Settings → *PgCloud images*): one variant for every PostgreSQL node of the cluster, with any image source (build, registry, tar.gz, on hosts). The node inspector shows it, and the pre-flight checks warn when it differs from the variant last deployed.
+- **AI skill** ([`skills/SKILL.md`](skills/SKILL.md)): a file to paste into an AI assistant, or to install in Claude Code. Three modes: *tutorial* (teaches you step by step), *delegate* (deploys and operates the cluster for you, asking for the data it lacks) and *safeguard* (reviews a command or plan before you run it). See [*Use it with an AI assistant*](README.md#use-it-with-an-ai-assistant).
+- Root scripts: new image names `db-postgis` and `db-pgvector` in `./BUILD.sh` and `./EXPORT.sh`. The release workflow publishes both.
+- `compose.dev.yml`: `DB_DOCKERFILE` in `.env` selects the variant of the database nodes.
+
+### Changed
+
+- `./BUILD.sh` and `./EXPORT.sh` without image names now include the two variants, so they take longer and the nodes archive is larger. Name the images to leave them out.
+
+### Upgrading from 1.2.0
+
+- The default variant is *postgres*: existing clusters keep working as they are.
+- With the *build* image source, the next deploy rebuilds the images on every server once.
+- **Changing the variant of a cluster that already has data does not create the extension** (that only happens when a primary is initialised). Redeploy every PostgreSQL node with the new variant, then run on the primary, in each database that needs it: `CREATE EXTENSION postgis;` or `CREATE EXTENSION vector;`.
+- Before leaving *postgis* or *pgvector*, drop the extension: without its libraries, the tables and functions that use it stop working.
 
 ## 1.2.0 - 2026-11-09
 
