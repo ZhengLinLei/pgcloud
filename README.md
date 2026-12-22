@@ -20,6 +20,8 @@
     <a href="https://github.com/ZhengLinLei/pgcloud/wiki">Wiki</a>
     ·
     <a href="./docs/wiki">Book</a>
+    ·
+    <a href="./skills">AI Skill</a>
 </p>
 <br>
 <p align="center">
@@ -61,7 +63,7 @@ cd pgcloud
 
 | Script | What it does |
 |---|---|
-| `./BUILD.sh [launcher db pgpool pgbouncer]` | Builds the images on this machine (all 4 by default), tagged `zhenglinlei/pgcloud-<name>:<version>` and `:latest`. |
+| `./BUILD.sh [launcher db db-postgis db-pgvector pgpool pgbouncer]` | Builds the images on this machine (all by default), tagged `zhenglinlei/pgcloud-<name>:<version>` and `:latest`. `db-postgis` and `db-pgvector` are variants of `pgcloud-db` (tags `<version>-postgis`, `<version>-pgvector`, …). |
 | `./RUN.sh` | Starts the launcher: from Docker Hub, or `--local` for the image from `./BUILD.sh`. `--logs`, `--stop`, `-p <port>`, `--password <pw>`. |
 | `./RUN.dev.sh` | Playground: 3 simulated servers (`172.30.0.11-13`, SSH `root` / `pgcloud-test`) and the launcher built from this checkout. `--servers`, `--stop`, `--reset`. |
 | `./EXPORT.sh tar` | Saves the images to `dist/*.tar.gz` (the nodes archive can be uploaded in the launcher for air-gapped servers). |
@@ -108,6 +110,25 @@ docker compose -f compose.dev.yml down -v             # stop and delete all data
 Two-tier only (without PgBouncer): `docker compose -f compose.dev.yml up -d db0 db1 db2 pgpool`.
 
 > **Note:** `compose.dev.yml` runs every node on a single host, which is ideal for development and evaluation. For production, run each node on its own machine with the scripts in `docker/<service>/` (copy `.env.example` to `.env` in each folder) — see the [Wiki](https://github.com/ZhengLinLei/pgcloud/wiki) and the [Book](./docs/wiki).
+
+<br><br>
+## Use it with an AI assistant
+
+[`skills/SKILL.md`](skills/SKILL.md) is a skill file for AI assistants (Claude, ChatGPT, Gemini, Copilot…). It is written for the AI, not for people: it holds how PgCloud works, the launcher API, the procedures and the safety rules. Paste its content into the chat (or attach the file), then ask. With Claude Code, install it once and call it as `/pgcloud`:
+
+```bash
+mkdir -p ~/.claude/skills/pgcloud && cp skills/SKILL.md ~/.claude/skills/pgcloud/SKILL.md
+```
+
+The AI first asks only for the data it is missing (your servers, SSH access, architecture, image source…). Secrets are never pasted in the chat: you type them in the launcher or export them as environment variables.
+
+**Tutorial: learn to deploy.** Ask *"Teach me to deploy PgCloud step by step"*. The AI gives one step at a time (the exact command or click path, what success looks like, what to do if it fails) and checks your output before the next one. The path goes from the playground (`./RUN.dev.sh`) to a 3-tier cluster, a failover test, a switchover, backup nodes and finally your own servers.
+
+**Delegate: let the AI do it.** Ask *"Deploy a 3-tier cluster on these three servers"* or *"The cluster has no primary, fix it"*. The AI shows a plan with the risk of each step, waits for your go-ahead on the risky ones, runs it (shell, SSH or the launcher API), verifies the result and tells you what changed and what is left.
+
+**Safeguard: check before you run.** Ask *"Is it safe to run this?"* and paste a command or plan. The AI does not execute anything: it answers with a verdict (`SAFE` / `CAUTION` / `BLOCK`), the risk level, the checks to run first and a safer alternative. The same rules apply in the other two modes: destroying nodes, rebuilding the cluster or deleting volumes needs a typed confirmation, and applications must connect through PgBouncer / Pgpool-II.
+
+More in [`skills/README.md`](skills/README.md).
 
 <br><br>
 ## What does PgCloud have?

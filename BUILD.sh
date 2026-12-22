@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build the PgCloud images on this machine (for its own CPU architecture).
-#   ./BUILD.sh                      -> the 4 images: launcher, db, pgpool, pgbouncer
+#   ./BUILD.sh                      -> every image: launcher, db, db-postgis, db-pgvector, pgpool, pgbouncer
 #   ./BUILD.sh launcher db          -> only some of them
 #   ./BUILD.sh --platform linux/amd64   -> another architecture (docker buildx, loaded locally)
 #   ./BUILD.sh --no-cache           -> rebuild everything
@@ -36,17 +36,16 @@ BUILD=(docker build)
 
 start=$(date +%s)
 for name in $IMAGES; do
-  repo="$(image_repo "$name")"
-  info "Building ${repo}:${PGCLOUD_VERSION}${PLATFORM:+ ($PLATFORM)}"
+  info "Building $(image_ref "$name" "$PGCLOUD_VERSION")${PLATFORM:+ ($PLATFORM)}"
   # Build context = repository root (the Dockerfiles copy from static/ and docker/)
   "${BUILD[@]}" -f "$(image_dockerfile "$name")" \
     "${EXTRA[@]+"${EXTRA[@]}"}" \
-    -t "${repo}:${PGCLOUD_VERSION}" -t "${repo}:latest" \
+    -t "$(image_ref "$name" "$PGCLOUD_VERSION")" -t "$(image_ref "$name" latest)" \
     .
 done
 
 info "Ready in $(( $(date +%s) - start ))s:"
 for name in $IMAGES; do
-  docker image ls "$(image_repo "$name"):${PGCLOUD_VERSION}" --format '{{.Repository}}:{{.Tag}}  {{.Size}}' | sed 's/^/   /'
+  docker image ls "$(image_ref "$name" "$PGCLOUD_VERSION")" --format '{{.Repository}}:{{.Tag}}  {{.Size}}' | sed 's/^/   /'
 done
 info "Next: ./RUN.sh --local (launcher), ./EXPORT.sh tar (archives) or ./EXPORT.sh hub (Docker Hub)"

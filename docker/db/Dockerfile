@@ -4,6 +4,9 @@
 # The entrypoint will also start the PostgreSQL service
 FROM postgres:18
 
+# Variants of this image: postgres (this file) and postgis (Dockerfile.postgis, tag suffix -postgis)
+LABEL org.pgcloud.variant="postgres"
+
 # PostgreSQL 18 images default PGDATA to /var/lib/postgresql/18/docker; PgCloud keeps its own path
 ENV PGDATA=/opt/pgdata
 

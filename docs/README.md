@@ -15,4 +15,5 @@ More documentation: the project [Wiki](https://github.com/ZhengLinLei/pgcloud/wi
 - [`static/`](../static/): files inside the images (entrypoints, failover scripts, config templates).
 - [`compose/`](../compose/): single-machine demo cluster.
 - [`tools/dashboard/`](../tools/dashboard/): terminal monitoring.
+- [`skills/`](../skills/): skill file for AI assistants (tutorial, delegate and safeguard modes).
 - [`tools/pgcloud-launcher/`](../tools/pgcloud-launcher/): web launcher (deploy and monitor clusters over SSH). `npm run build:demo` builds a front-end only demo with a **DEMO** watermark into this folder (`index.html`, `assets/`, `logo.png`, `favicon.png`; simulated data, no servers). Serve it with `python3 -m http.server -d doc 8000`.

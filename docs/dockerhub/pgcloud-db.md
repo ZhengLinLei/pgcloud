@@ -24,6 +24,16 @@ PostgreSQL 18 (based on the official `postgres:18` image, supported until Novemb
 
 Tags: `1.2.0`, `1.2`, `latest` (older: `1.1.0`, `1.1`, `1.0.1`, `1.0.0`, `1.0`). Platforms: `linux/amd64`, `linux/arm64`.
 
+### Variants
+
+| Variant | Tags | Contents |
+|---|---|---|
+| postgres | `<version>`, `<major.minor>`, `latest` | PostgreSQL 18 |
+| postgis | `<version>-postgis`, `<major.minor>-postgis`, `latest-postgis` | PostgreSQL 18 + PostGIS 3 (extension created in the cluster database and in `template1`) |
+| pgvector | `<version>-pgvector`, `<major.minor>-pgvector`, `latest-pgvector` | PostgreSQL 18 + pgvector (extension `vector` created in the cluster database and in `template1`) |
+
+All PostgreSQL nodes of a cluster must use the same variant. In the launcher: Settings → *PgCloud images* → *PostgreSQL variant*.
+
 ## Run it by hand
 
 The launcher writes all of this for you. To run a node manually, create an `.env` file (template: [`docker/db/.env.example`](https://github.com/ZhengLinLei/pgcloud/blob/master/docker/db/.env.example)) and start the container with the fixed name `pgcloud_db` (the failover scripts use that name):

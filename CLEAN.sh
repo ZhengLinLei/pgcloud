@@ -117,7 +117,10 @@ if $CLEAN_IMAGES && $DOCKER_OK; then
   pgcloud_defaults
   refs=()
   while IFS= read -r ref; do [ -n "$ref" ] && refs+=("$ref"); done < <(
-    for name in $ALL_IMAGES; do docker image ls "$(image_repo "$name")" --format '{{.Repository}}:{{.Tag}}'; done
+    # db and db-postgis share the repository pgcloud-db: list each repository once
+    for repo in $(for name in $ALL_IMAGES; do image_repo "$name"; done | sort -u); do
+      docker image ls "$repo" --format '{{.Repository}}:{{.Tag}}'
+    done
     docker image ls --format '{{.Repository}}:{{.Tag}}' | grep -E '^pgcloud/(db|pgpool|pgbouncer|launcher|testhost):dev$' || true
   )
   if [ ${#refs[@]} -eq 0 ]; then

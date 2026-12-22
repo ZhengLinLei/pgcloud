@@ -204,6 +204,10 @@ A release tagged `v1.2.3` produces the tags `1.2.3`, `1.2` and `latest` (`latest
 
 The normal build (`npm run build`) does not contain the demo code.
 
+## Automating it with an AI assistant
+
+Every action of the UI is a REST call (cookie session from `POST /api/login`). [`skills/SKILL.md`](../../skills/SKILL.md) gives an AI assistant the API, the procedures and the risk rules, so it can deploy and operate the cluster for you or check your commands first. See *Use it with an AI assistant* in the root README.
+
 ## Development
 
 ```bash

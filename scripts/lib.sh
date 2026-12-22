@@ -46,8 +46,9 @@ need_docker() {
 }
 
 # ------------------------------------------------------------------ PgCloud images
-ALL_IMAGES="launcher db pgpool pgbouncer"
-NODE_IMAGES="db pgpool pgbouncer"
+# db-postgis / db-pgvector are variants of db: same repository (pgcloud-db), tags with the suffix -postgis / -pgvector
+ALL_IMAGES="launcher db db-postgis db-pgvector pgpool pgbouncer"
+NODE_IMAGES="db db-postgis db-pgvector pgpool pgbouncer"
 
 # pgcloud_defaults: PGCLOUD_VERSION (from the launcher's package.json), PGCLOUD_HUB (Docker Hub namespace).
 pgcloud_defaults() {
@@ -63,12 +64,18 @@ image_dockerfile() {
   case "$1" in
     launcher) echo tools/pgcloud-launcher/Dockerfile ;;
     db) echo docker/db/Dockerfile ;;
+    db-postgis) echo docker/db/Dockerfile.postgis ;;
+    db-pgvector) echo docker/db/Dockerfile.pgvector ;;
     pgpool) echo docker/pgpool/Dockerfile ;;
     pgbouncer) echo docker/pgbouncer/Dockerfile ;;
     *) return 1 ;;
   esac
 }
-image_repo() { echo "${PGCLOUD_HUB}/pgcloud-$1"; }
+image_repo() { echo "${PGCLOUD_HUB}/pgcloud-${1%%-*}"; }
+# image_suffix <name>: tag suffix of a variant (db-postgis -> -postgis, others -> nothing)
+image_suffix() { case "$1" in *-*) echo "-${1#*-}" ;; esac; }
+# image_ref <name> <tag>: full reference, e.g. image_ref db-postgis 1.3.0 -> <hub>/pgcloud-db:1.3.0-postgis
+image_ref() { echo "$(image_repo "$1"):${2}$(image_suffix "$1")"; }
 
 # select_images <args...>: prints the image names to work on (all when no name is given).
 select_images() {
