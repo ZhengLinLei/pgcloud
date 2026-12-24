@@ -23,18 +23,18 @@ A web application to **design, deploy and monitor** PgCloud clusters visually.
 From the repository root (the PgCloud sources are bundled in the image):
 
 ```bash
-docker build -t pgcloud/launcher:1.2.0 -f tools/pgcloud-launcher/Dockerfile .
+docker build -t pgcloud/launcher:1.3.1 -f tools/pgcloud-launcher/Dockerfile .
 docker run -d --name pgcloud-launcher \
   -p 8080:8080 \
   -v pgcloud-launcher:/data \
-  pgcloud/launcher:1.2.0
+  pgcloud/launcher:1.3.1
 docker logs pgcloud-launcher     # prints the generated admin password
 ```
 
 Or use the published image (built by [`.github/workflows/release-images.yml`](../../.github/workflows/release-images.yml) on every GitHub release):
 
 ```bash
-docker run -d --name pgcloud-launcher -p 8080:8080 -v pgcloud-launcher:/data zhenglinlei/pgcloud-launcher:1.2.0
+docker run -d --name pgcloud-launcher -p 8080:8080 -v pgcloud-launcher:/data zhenglinlei/pgcloud-launcher:1.3.1
 ```
 
 Open <http://localhost:8080>. The admin password is also saved in `/data/admin-password.txt`. You can change it in **Settings**, or fix it with `-e LAUNCHER_ADMIN_PASSWORD=...`.

@@ -1,7 +1,7 @@
 ---
 name: pgcloud
 description: Operate PgCloud (PostgreSQL 18 HA clusters = pgcloud-db primary/replicas + Pgpool-II + PgBouncer in Docker/Podman over SSH, driven by the PgCloud Launcher web app/API). Use to teach/tutor setup, to deploy/operate/repair a cluster on the user's behalf, or as a safeguard that checks every PgCloud action before it runs. Triggers: pgcloud, pgcloud-launcher, pgcloud-db, pgpool, pgbouncer cluster, failover, switchover, replica, backup node, fast-swap, postgis/pgvector variant.
-version: 1.2.0
+version: 1.3.1
 ---
 
 # PGCLOUD SKILL — machine-oriented. Dense by design. Follow literally.
@@ -18,7 +18,7 @@ version: 1.2.0
 5. Capabilities check (DELEGATE): can AI run shell? reach launcher URL? reach servers by SSH? If not → degrade to TUTOR for that step and say why.
 
 ## 1. GROUND TRUTH (do not contradict; if repo present, repo wins — re-read files to confirm)
-- Repo: github.com/ZhengLinLei/pgcloud. Version 1.2.0. License GPL-3.0.
+- Repo: github.com/ZhengLinLei/pgcloud. Version 1.3.1. License GPL-3.0.
 - Images (Docker Hub ns `zhenglinlei`, platforms amd64+arm64, tags `<ver>`,`<maj.min>`,`latest`):
   - `pgcloud-db` (PostgreSQL 18, FROM postgres:18). Variants = tag suffix: `-postgis` (PostGIS 3, ext `postgis`), `-pgvector` (ext `vector`). Ext created in POSTGRES_DB + template1 on primary init; replicas inherit. ONE variant per cluster.
   - `pgcloud-pgpool` (Pgpool-II 4.7), `pgcloud-pgbouncer`, `pgcloud-launcher` (Node 22 web app, port 8080).
@@ -60,7 +60,7 @@ version: 1.2.0
 Alt no launcher: `cp .env.example .env` (set POSTGRES_PASSWORD, REPLICA_PASS, PCP_PASS) → `docker compose -f compose.dev.yml up -d --build` → `psql -h localhost -p 6432 -U u_pgcloud db_pgcloud`. Variant: `DB_DOCKERFILE=docker/db/Dockerfile.postgis|.pgvector` in .env. No auto failover recovery in compose.
 ### 3.2 G2 launcher
 - From repo: `./RUN.sh` (hub image) | `./RUN.sh --local` (after `./BUILD.sh launcher`) | `-p PORT` `--password PW` `--logs` `--stop` `--pull`.
-- Plain docker: `docker run -d --name pgcloud-launcher -p 8080:8080 -v pgcloud-launcher:/data zhenglinlei/pgcloud-launcher:1.2.0`; pw: `docker logs pgcloud-launcher` or /data/admin-password.txt.
+- Plain docker: `docker run -d --name pgcloud-launcher -p 8080:8080 -v pgcloud-launcher:/data zhenglinlei/pgcloud-launcher:1.3.1`; pw: `docker logs pgcloud-launcher` or /data/admin-password.txt.
 - Env: PORT, HOST, DATA_DIR, LAUNCHER_ADMIN_PASSWORD, LAUNCHER_SECRET_KEY, LAUNCHER_SECURE_COOKIES=true behind TLS, LOG_LEVEL.
 - Requirements: launcher → every server SSH + PG/pgpool/pgbouncer ports; launcher IP ∈ allowedCidrs. Expose only on private net/VPN/TLS proxy (holds root-level access).
 ### 3.3 G3 deploy (UI path for TUTOR; API path for DELEGATE)
@@ -70,7 +70,7 @@ API (DELEGATE). Auth cookie `pgl_session`:
 J='-H content-type:application/json'; CK=/tmp/pgl.cookie
 curl -fsS -c $CK $J -d "{\"password\":\"$PGL_PW\"}" $PGL_URL/api/login
 A(){ m=$1; p=$2; shift 2; curl -fsS -b $CK $J -X $m "$PGL_URL$p" "$@"; }
-A PUT /api/settings -d '{"images":{"source":"hub","registry":"docker.io/zhenglinlei","tag":"1.2.0","names":{"postgres":"pgcloud-db","pgpool":"pgcloud-pgpool","pgbouncer":"pgcloud-pgbouncer"},"postgresVariant":"postgres"},"cluster":{"allowedCidrs":"10.0.0.0/8"},"runtime":"auto"}'
+A PUT /api/settings -d '{"images":{"source":"hub","registry":"docker.io/zhenglinlei","tag":"1.3.1","names":{"postgres":"pgcloud-db","pgpool":"pgcloud-pgpool","pgbouncer":"pgcloud-pgbouncer"},"postgresVariant":"postgres"},"cluster":{"allowedCidrs":"10.0.0.0/8"},"runtime":"auto"}'
 A POST /api/nodes -d '{"type":"postgres","name":"pg0","ssh":{"host":"10.0.0.11","port":22,"user":"root","auth":"password","sudo":false,"password":"'"$SSH_PW"'"},"config":{"port":5432}}'   # → node {id}
 A POST /api/nodes/$ID/test            # SSH + runtime check; must pass for every node
 A POST /api/edges -d '{"source":"<replicaId>","target":"<primaryId>"}'   # or: A POST /api/autolink

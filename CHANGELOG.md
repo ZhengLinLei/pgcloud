@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.1 - 2026-12-24
+
+### Fixed
+
+- **The 1.3.0 launcher still identified itself as 1.2.0** and proposed the tag `1.2.0` for the *registry* image source. With the *postgis* or *pgvector* variant it asked for `1.2.0-postgis` / `1.2.0-pgvector`, which do not exist, so the deploy failed. The launcher, the root scripts and the documentation now use the right version.
+
+If you used the registry source with an earlier launcher, the tag is saved in its settings: after updating, press *Use official images* in Settings → *PgCloud images* (or write the tag `1.3.1`) and save.
+
 ## 1.3.0 - 2026-12-23
 
 ### Added
